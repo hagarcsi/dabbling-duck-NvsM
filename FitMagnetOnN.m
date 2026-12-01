@@ -34,7 +34,7 @@ minCorrUse = 0;                           % trials used: all
 
 gaps = [0, 0.4:0.1:1.0];                  % m, near -> far magnet (centre to centre)
 zcs  = 0.00:0.05:0.80;                    % m, magnet centre height (lab Z)
-pols = [1 -1];
+pols = 1;                                 % same direction (known from the experiment)
 dxs  = -0.15:0.025:0.15;                  % m, X shift (with the best geometry)
 
 % dipole grid of one plate, centred at 0, axis along Y
@@ -74,7 +74,7 @@ Best.corr = cAll;  Best.tau = tauAll;  Best.file = {T.file};
 
 fprintf('\nScore (mean best correlation) per far-magnet gap, best height & polarity:\n');
 for a = 1:numel(gaps)
-    G = squeeze(Grid(a, :, :));
+    G = reshape(Grid(a, :, :), numel(zcs), numel(pols));
     [m, kk] = max(G(:));  [bb, cc] = ind2sub(size(G), kk);
     lbl = sprintf('gap %.1f m', gaps(a));  if gaps(a) == 0, lbl = 'near only'; end
     fprintf('   %-10s  %.3f  (height %.2f m, polarity %+d)\n', lbl, m, zcs(bb), pols(cc));

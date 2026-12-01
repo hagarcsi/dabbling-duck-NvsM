@@ -132,11 +132,12 @@ wallDir = [1 0 0];  % magnet face parallel to lab X (the tape is only ~3 cm
 magOff  = [0 0 0];  % m, near magnet centre minus tape midpoint, X/Y only
                     % (X: the tape marks the magnet middle -> 0)
 % TWO magnets facing each other across the lane, fitted by FitMagnetOnN
-% (mean shape match 0.975 vs 0.86 with one magnet; gaps 0.5-0.9 m score
-% about the same, polarity is not well determined):
-magZ    = 0.40;     % m, magnet centre height (lab Z; water ~0.05)
+% (polarity +1 = same direction, as in the experiment: mean shape match
+% 0.987 vs 0.87 with one magnet; gaps 0.6-0.9 m score
+% about the same):
+magZ    = 0.35;     % m, magnet centre height (lab Z; water ~0.05)
 farGap  = 0.80;     % m, near -> far magnet along +Y (0 = near magnet only)
-farPol  = -1;       % far magnet moment vs the near one (+1 same, -1 opposite)
+farPol  = 1;        % far magnet moment vs the near one: SAME direction (experiment)
 
 folder    = 'C:\Users\hagar\OneDrive\Desktop\for Phd!\נטה אדומת ראש\שחייה על פני המים\נתוני תאוצה';   % duck digitizations (with Pt8)
 magFolder = folder;          % tape digitization (magnetpts*), next to the duck digitizations
