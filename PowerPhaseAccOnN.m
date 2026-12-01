@@ -62,6 +62,11 @@ calAxis   = 'world';        % 'world' = horizontal forward (AccWorld, pitch
                             % removed) | 'sensorForward' = ForwardRaw
 useFitAxis = false; % true = forward = fitted sensor direction (raw only)
 doPlot    = true;
+doDiag    = true;   % size check + speed plot per trial (was DiagAccOnN):
+                    % SD of the forward acceleration, video vs accelerometer,
+                    % over the frames with real Pt8 (does not depend on the
+                    % sync), and speed (video vs integrated accelerometer,
+                    % each minus its mean) -> PNG in folder\diag
 
 PP = {
 'duck1round1s1xyzpts.csv'    79  126
@@ -306,6 +311,35 @@ if doPlot
     xlabel('video: mean forward acceleration in the power phase (m/s^2)');
     ylabel('accelerometer: mean forward acceleration in the power phase (m/s^2)');
     title(sprintf('power phase (bars = sync shifted \\pm%d frames), r = %.2f', shiftMax, c(1,2)));
+end
+
+%% ---- check: size of the signals + speed plots (same video/accelerometer data) ----
+if doDiag
+    dDir = fullfile(folder, 'diag');  if ~isfolder(dDir), mkdir(dDir); end
+    D = struct('trial', {}, 'sdVideo', {}, 'sdAcc', {}, 'ratio', {}, 'vSwingVideo', {}, 'vSwingAcc', {});
+    for i = 1:numel(Tr)
+        T = Tr(i);  tv = T.t(T.ok);  av = T.aVid(T.ok);  vv = T.vVid(T.ok);
+        if numel(tv) < 20, continue, end
+        aA = interp1(L(T.L).t, accAxis(L(T.L).a, qBest), tv + T.S.tauX);
+        vA = cumtrapz(tv, fillmissing(aA, 'nearest'));
+        nm = erase(T.file, 'xyzpts.csv');
+        D(end+1) = struct('trial', nm, 'sdVideo', std(av), 'sdAcc', std(aA, 'omitnan'), ...
+            'ratio', std(av) / std(aA, 'omitnan'), 'vSwingVideo', max(vv) - min(vv), ...
+            'vSwingAcc', max(vA) - min(vA)); %#ok<AGROW>
+        f = figure('Visible', 'off', 'Color', 'w', 'Position', [100 100 900 420]); hold on
+        plot(1000*tv, vv - mean(vv), 'k-', 'LineWidth', 2);
+        plot(1000*tv, vA - mean(vA), '-', 'Color', [0.85 0.1 0.1], 'LineWidth', 1.4);
+        legend({'video (real Pt8)', 'accelerometer (integrated)'}, 'Location', 'best');
+        xlabel('video time (ms)');  ylabel('forward speed minus mean (m/s)');  box on
+        title(sprintf('%s: speed, video vs accelerometer (sync %.3f s)', nm, T.S.tauX), 'Interpreter', 'none');
+        exportgraphics(f, fullfile(dDir, [nm '_speed.png']));  close(f);
+    end
+    D = struct2table(D);
+    fprintf('\nSize check (SD of forward acceleration, m/s^2, real-Pt8 frames):\n');
+    disp(D)
+    fprintf('median SD: video %.2f | accelerometer %.2f (ratio %.1f)\n', ...
+        median(D.sdVideo), median(D.sdAcc), median(D.ratio));
+    writetable(D, fullfile(dDir, 'size_check.csv'));
 end
 
 save(fullfile(folder, 'PowerPhaseAccOnN_results.mat'), 'Cmp', 'Xfit', 'tauAcc', 'cA');
