@@ -139,8 +139,8 @@ farGap  = 0.80;     % m, near -> far magnet along +Y (0 = near magnet only)
 farPol  = -1;       % far magnet moment vs the near one (+1 same, -1 opposite)
 
 folder    = 'C:\Users\hagar\OneDrive\Desktop\for Phd!\נטה אדומת ראש\שחייה על פני המים\נתוני תאוצה';   % duck digitizations (with Pt8)
-magFolder = 'C:\Users\hagar\OneDrive\Desktop\for Phd!\question3\surface';   % tape digitization
-outFolder = magFolder;                                                     % where results are saved
+magFolder = folder;          % tape digitization (magnetpts*), next to the duck digitizations
+outFolder = 'C:\Users\hagar\OneDrive\Desktop\for Phd!\question3\surface';   % ONLY codes + results here
 magFile   = 'magnetptsxyzpts.csv';
 
 FN = {'duck1round1s1xyzpts.csv'
